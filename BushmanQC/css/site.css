@@ -632,6 +632,46 @@ button {
   }
 }
 
+/* Tap-to-call next to the menu button: the contact strip above hides on
+   phones, so this keeps Nellie's number one tap away on the first screen. */
+.nav-call {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .nav-call {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    margin-right: 6px;
+    border-radius: 50%;
+    color: var(--white);
+    background: rgba(255, 255, 255, 0.14);
+    transition: background var(--transition);
+  }
+
+  .nav-call:hover,
+  .nav-call:focus-visible {
+    background: rgba(255, 255, 255, 0.26);
+  }
+
+  .nav-call svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* 44px hit area for the menu button; the three bars stay 28px wide. */
+  .nav-toggle {
+    width: 44px;
+    height: 44px;
+    padding: 0 8px;
+    justify-content: center;
+  }
+}
+
 /* Phones: the sentence wraps to two lines and pushes the hero below the fold.
    Keep only the booking button so the bar stays one line. */
 @media (max-width: 600px) {
@@ -785,6 +825,24 @@ button {
 
   .hero-photo-wrap {
     max-width: 320px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-inner {
+    padding-top: 28px;
+    gap: 28px;
+  }
+
+  .hero-photo-wrap {
+    max-width: 240px;
+  }
+
+  .photo-badge {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    padding: 10px 12px;
   }
 }
 
