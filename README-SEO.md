@@ -6,7 +6,7 @@ This document is for **Nellie / the site owner**. It explains what was changed i
 
 ## October 2026 update — AI search visibility (ChatGPT, Claude, Perplexity, Copilot)
 
-**Status check on 2026-10-08: none of the owner setup steps below have been done yet.** The live site still carries `REPLACE_WITH_GSC_TOKEN` / `REPLACE_WITH_BING_TOKEN` and GA4 is still commented out, so Google and Bing have never been verified and there is no data on what's working. Doing step 1 and step 2 is worth more than everything else in this update combined.
+**Status check on 2026-12-14: the site still carries no verification or analytics code**, so unless Search Console was verified some other way, there is no data on what's working. The unused `REPLACE_WITH_*` verification placeholders and the commented-out GA4 block were removed from every page; verification now goes through a DNS TXT record in Cloudflare and analytics through Cloudflare Web Analytics, so neither needs a code change (see steps 1 to 3). Doing steps 1 to 3 is worth more than everything else in this update combined.
 
 How the AI engines decide who to mention (so you know where effort pays):
 
@@ -47,7 +47,6 @@ What changed in the code:
 - **Custom 404 page** (`404.html`) plus `not_found_handling: "404-page"` in `wrangler.jsonc`, so broken URLs land on a branded page with links instead of a blank Cloudflare error.
 - **QMSR copy refreshed.** The site said the QMSR "takes effect in 2026" — it took effect February 2, 2026. All pages now reflect that it is in force (good for accuracy and freshness signals).
 - **`_headers` file** adding security headers (nosniff, frame, referrer, permissions policies) and browser caching for images/CSS/JS.
-- **GA4 placeholder block** is now present (commented out) on every page, not just the homepage — one less step when you set up Analytics.
 
 Owner notes:
 
@@ -61,7 +60,7 @@ Owner notes:
 
 A summary, so you know what's already done:
 
-- **All 6 pages** got a fuller `<head>`: `theme-color`, `apple-touch-icon`, full Open Graph + Twitter Card with image, `og:site_name`, `og:locale`, explicit `robots` directive, and Search Console / Bing verification *placeholders*.
+- **All 6 pages** got a fuller `<head>`: `theme-color`, `apple-touch-icon`, full Open Graph + Twitter Card with image, `og:site_name`, `og:locale`, explicit `robots` directive.
 - **Schema.org structured data** is now on every page (was only on the homepage):
   - Homepage: `Organization`, `ProfessionalService` with `hasOfferCatalog`, `Person` (Nellie), `WebSite`, `WebPage`, `BreadcrumbList`
   - About: `AboutPage`, `Person` (Nellie), `BreadcrumbList`
@@ -86,53 +85,31 @@ The on-page SEO fixes only matter if Google and Bing can see them. These six ste
 
 This is the single most important thing. Without it, you cannot see what's working, what's broken, or what queries you're starting to rank for.
 
-1. Go to <https://search.google.com/search-console>, sign in with the same Google account you use for everything.
-2. Click "Add property" → choose **URL prefix** → enter `https://bushmanqc.com/`.
-3. Choose the **HTML tag** verification method. Google will give you a meta tag that looks like:
-   `<meta name="google-site-verification" content="abc123XYZ_real_token_here" />`
-4. Copy just the `content="..."` value. That's your token.
-5. In every HTML file in `BushmanQC/`, find the line:
-   `<meta name="google-site-verification" content="REPLACE_WITH_GSC_TOKEN">`
-   and replace `REPLACE_WITH_GSC_TOKEN` with your real token. **Use the same token on every page** — Google only needs it on the homepage but having it everywhere is harmless and protects against page-only crawls.
-6. Deploy the change (`wrangler deploy` or merge the PR).
-7. Back in Search Console, click **Verify**.
-8. Once verified: in the left sidebar, **Sitemaps** → enter `sitemap.xml` → Submit.
-9. Then **URL Inspection** → paste `https://bushmanqc.com/` → click **Request Indexing**. Repeat for `/services.html`, `/faq.html`, `/about.html`. (You can only do ~10/day; that's fine.)
+1. Go to <https://search.google.com/search-console> and click "Add property", then choose **Domain** and enter `bushmanqc.com`. A Domain property covers `www`, the apex and every URL form in one place.
+2. Google shows a TXT record (`google-site-verification=...`). Add it as a **TXT** record on the `bushmanqc.com` zone in Cloudflare DNS (name `@`).
+3. Back in Search Console, click **Verify**. No site deploy is needed.
+4. Once verified: **Sitemaps**, enter `sitemap.xml`, Submit.
+5. Then **URL Inspection**, paste `https://bushmanqc.com/` and **Request Indexing**. Repeat for `/services`, `/faq`, `/about`.
 
-After 2–3 weeks, the **Performance** report will start showing the search queries your site is appearing for and where it ranks. The **Coverage** report shows any indexing issues.
+After 2 to 3 weeks, the **Performance** report shows the queries the site appears for and where it ranks.
 
 ### 2. Set up Bing Webmaster Tools (~10 min, free)
 
 Bing powers DuckDuckGo, ChatGPT search, and increasingly Copilot/AI search results. Worth doing.
 
 1. Go to <https://www.bing.com/webmasters>.
-2. The fastest path is **Import from Google Search Console** — one click, done.
-3. If you prefer manual: add `https://bushmanqc.com/`, choose Meta tag verification, replace `REPLACE_WITH_BING_TOKEN` in each HTML file, deploy, verify.
-4. Submit `https://bushmanqc.com/sitemap.xml`.
+2. Use **Import from Google Search Console** once step 1 is verified. If you'd rather add it by hand, pick DNS (CNAME) verification and add the record in Cloudflare DNS.
+3. Submit `https://bushmanqc.com/sitemap.xml`. The IndexNow workflow keeps Bing current after that.
 
-### 3. Set up Google Analytics 4 (~10 min, free)
+### 3. Turn on analytics (~5 min, free)
 
-Without analytics you cannot see what people do on the site after they arrive.
+Without analytics you cannot see what people do on the site after they arrive, or whether AI answers are sending visitors.
 
-1. Go to <https://analytics.google.com/> → Admin → Create Property → "BushmanQC".
-2. Set up a **Web** data stream for `https://bushmanqc.com/`.
-3. Copy the Measurement ID (looks like `G-ABC1234XYZ`).
-4. In **every HTML file** in `BushmanQC/`, find the commented-out GA4 block near the bottom of `<head>`:
-   ```html
-   <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-   <script>
-     window.dataLayer = window.dataLayer || [];
-     function gtag(){dataLayer.push(arguments);}
-     gtag('js', new Date());
-     gtag('config', 'G-XXXXXXXXXX');
-   </script> -->
-   ```
-   *(currently only on `index.html` — copy it to the other 6 pages too)*
-5. Uncomment it (remove the outer `<!--` and `-->`) and replace **both** instances of `G-XXXXXXXXXX` with your real Measurement ID.
-6. Deploy.
-7. Mark conversions: in GA4, mark `click` events on `mailto:nellie@bushmanqc.com` and `https://calendly.com/bushmanqc` links as conversions so you can count consultations booked.
+1. In the Cloudflare dashboard, open **Web Analytics** (under Analytics & Logs) and add `bushmanqc.com`.
+2. Use the automatic setup for the proxied hostname. If Cloudflare reports it can't inject the beacon for this Worker, use the JS snippet option instead and add it before `</body>` on every page and in `templates/article-template.html`.
+3. Cloudflare Web Analytics uses no cookies, so no cookie banner is needed. Referrers such as `chatgpt.com`, `perplexity.ai` and `copilot.microsoft.com` show up in its referrer report.
 
-> **Privacy note:** GA4 is fine for the US. If you want a privacy-first alternative that doesn't need a cookie banner, swap in **Plausible** (~$9/mo) or **Cloudflare Web Analytics** (free, since you're already on Cloudflare). Just replace the GA4 block with the provider's snippet.
+If you later want event tracking (Calendly clicks as conversions), GA4 is the next step up; add its snippet the same way.
 
 ### 4. Create the missing image assets (~30 min)
 
