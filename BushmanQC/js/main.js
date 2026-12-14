@@ -148,8 +148,16 @@
   const annClose = annBar ? annBar.querySelector('.ann-close') : null;
 
   if (annBar && annClose) {
+    // Remember the dismissal for the rest of the visit so the bar doesn't
+    // come back on every page.
+    var annKey = 'bqc-ann-closed';
+    try {
+      if (sessionStorage.getItem(annKey) === '1') annBar.style.display = 'none';
+    } catch (e) { /* storage blocked: bar just shows */ }
+
     annClose.addEventListener('click', function () {
       annBar.style.display = 'none';
+      try { sessionStorage.setItem(annKey, '1'); } catch (e) { /* ignore */ }
     });
   }
 

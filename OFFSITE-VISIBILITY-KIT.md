@@ -69,15 +69,15 @@ Work from the top down. The first four items take about an hour and unlock every
 
 ### 1b. Alternative: URL-prefix property with the HTML tag (needs a code change)
 
-Only use this if DNS access isn't possible. The site already has a placeholder for it.
+Only use this if DNS access isn't possible.
 
 1. Under **Add property**, choose **URL prefix** and enter `https://bushmanqc.com/`.
 2. Choose **HTML tag** and copy only the `content="..."` value.
-3. 🛠 In every HTML file under `BushmanQC/`, replace `REPLACE_WITH_GSC_TOKEN` in `<meta name="google-site-verification" content="REPLACE_WITH_GSC_TOKEN">` with the real token, then deploy. Google only requires it on the homepage, inside `<head>`, within the first 2 MB.
+3. 🛠 Add `<meta name="google-site-verification" content="YOUR_TOKEN">` inside `<head>` on `BushmanQC/index.html` with the real token, then deploy. Google only requires it on the homepage, inside `<head>`, within the first 2 MB.
 4. Check that the tag appears in the live page source, then click **Verify**.
 5. Downsides: this property covers only `https://bushmanqc.com/`, and the tag must never be removed.
 
-> 🛠 **Developer note:** if you use the DNS method (1a), the `REPLACE_WITH_GSC_TOKEN` placeholder becomes unnecessary. It's harmless, so leave it until a later code pass, then remove it or fill it in.
+> 🛠 **Developer note:** the unused verification placeholders were removed from every page on 2026-12-14. The DNS method (1a) needs no code.
 
 ### 1c. After verification (about 10 minutes)
 
@@ -108,7 +108,7 @@ Bing's index powers Microsoft Copilot and Bing's AI answers, and it's widely rep
 
 **If the import doesn't work** (for example, it doesn't pick up a Domain property): choose **Add your site manually**, enter `https://bushmanqc.com/`, and use either:
 - **CNAME (DNS):** 🛠 add the CNAME record Bing shows in Cloudflare (**DNS → Records → Add record → CNAME**, set **Proxy status** to *DNS only*). No code change needed. Or:
-- **Meta tag:** 🛠 replace `REPLACE_WITH_BING_TOKEN` in `<meta name="msvalidate.01" ...>` on every page, then deploy.
+- **Meta tag:** 🛠 add `<meta name="msvalidate.01" content="YOUR_TOKEN">` inside `<head>` on `BushmanQC/index.html`, then deploy.
 
 Then **Sitemaps → Submit sitemap**: `https://bushmanqc.com/sitemap.xml`.
 

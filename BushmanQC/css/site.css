@@ -399,17 +399,27 @@ button {
 
 .ann-close {
   position: absolute;
-  right: 16px;
+  right: 4px;
   top: 50%;
   transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.75);
   cursor: pointer;
-  padding: 4px;
-  font-size: 1.125rem;
+  padding: 0;
+  font-size: 1.375rem;
   line-height: 1;
   transition: color var(--transition);
+}
+
+.ann-close:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: -6px;
 }
 
 .ann-close:hover {
@@ -619,6 +629,22 @@ button {
 @media (max-width: 700px) {
   .contact-bar {
     display: none;
+  }
+}
+
+/* Phones: the sentence wraps to two lines and pushes the hero below the fold.
+   Keep only the booking button so the bar stays one line. */
+@media (max-width: 600px) {
+  .announcement-bar {
+    padding: 6px 48px;
+  }
+
+  .announcement-bar p {
+    display: none;
+  }
+
+  .announcement-bar .btn-ann {
+    padding: 7px 16px;
   }
 }
 
