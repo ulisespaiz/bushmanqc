@@ -7,6 +7,10 @@ The site is hand-written static HTML served by Cloudflare Workers static assets.
 There is no build step, no templating engine, and no CMS. Everything below is a
 manual edit.
 
+**When you change `css/site.css` or `js/main.js`:** browsers cache both for a day,
+so bump the `?v=` date on their `<link>`/`<script>` tags in every page and in
+`templates/article-template.html` (search for `site.css?v=` and `main.js?v=`).
+
 Repo layout:
 
 ```
